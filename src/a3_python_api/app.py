@@ -68,9 +68,6 @@ class TeamStats(Resource):
         if not data.get('data'):
                 return {'message': 'No player statistics found for the specified season and team. Verify that the season is a valid year and the team is a valid abbreviation.'}, 404
         
-        if args['pageSize'] is not None and args['pageSize'] <= 0:
-                return {'message': {'pageSize': 'The number of players to return must be an int greater than 0 (ex: 5)'}}, 400
-        
         # Create a directory named "responses" if it doesn't exist
         if not os.path.exists('responses'):
             os.makedirs('responses')
