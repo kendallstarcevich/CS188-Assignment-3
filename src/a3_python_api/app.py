@@ -2,6 +2,8 @@
 from flask import Flask, jsonify, request
 from flask_restful import reqparse, Api, Resource
 import requests
+import json
+import os
 
 #create the flask app
 app = Flask(__name__)
@@ -32,24 +34,43 @@ class TeamStats(Resource):
         parser.add_argument('pageSize', type=int, location='args') #optional
         args = parser.parse_args()
 
-        response = requests.get(EXTERNAL_API_URL, params=args)
-        return jsonify(response.json())
+        response = requests.get(EXTERNAL_API_URL, params=args)            
+        data = response.json() 
+
+        # Create a directory named "responses" if it doesn't exist
+        if not os.path.exists('responses'):
+            os.makedirs('responses')
+
+        # Save the data to get_response.json
+        file_path = os.path.join('responses', 'get_response.json')
+        with open(file_path, 'w') as f:
+            json.dump(data, f, indent=4) # indent=4 makes the file readable
+
+        return jsonify(data)
     
     def post(self):
-       
-       """
-       Handles POST requests to fetch total player stats from the NBA API.
-       Expects a JSON body with 'season' (year) and 'team' (abbreviation).
-       """
+        """
+        Handles POST requests to fetch total player stats from the NBA API.
+        Expects a JSON body with 'season' (year) and 'team' (abbreviation).
+        """
+        data = request.json
+        season = data['season']
+        team = data['team']
+        page_size = data.get('pageSize', 20) #Gemini suggested using .get() to provide a default value
 
-       data = request.json
-       season = data['season']
-       team = data['team']
-       page_size = data.get('pageSize', 20) #Gemini suggested using .get() to provide a default value
+        response = requests.get(EXTERNAL_API_URL, params={'season': season, 'team': team, 'pageSize': page_size})
+        data = response.json()
 
-       post_response = requests.get(EXTERNAL_API_URL, params={'season': season, 'team': team, 'pageSize': page_size})
-       return jsonify(post_response.json())
-
+        # Create a directory named "responses" if it doesn't exist
+        if not os.path.exists('responses'):
+            os.makedirs('responses')
+            
+        # Save the data to post_response.json
+        file_path = os.path.join('responses', 'post_response.json')
+        with open(file_path, 'w') as f:
+            json.dump(data, f, indent=4)
+        
+        return jsonify(data)
 
 # add the resource to API and define endpoint URL
 api.add_resource(Hello, '/')
