@@ -17,7 +17,7 @@ EXTERNAL_API_URL = 'https://api.server.nbaapi.com/api/playertotals'
 
 class Hello(Resource):
     def get(self):
-        return {'message': 'Welcome to the NBA Stats API! Use the /teamstats endpoint with season and team parameters to fetch player stats.'}
+        return {'message': 'Welcome to the NBA Stats API! Use the /teamstats endpoint with season and team parameters to fetch player stats. There is also an optional argument for pageSize which denotes how many players to return. For example, to get 5 players from the 2025 Lakers, you would call: /teamstats?season=2025&team=LAL&pageSize=5'}
     
 
 class TeamStats(Resource):
@@ -27,15 +27,18 @@ class TeamStats(Resource):
         Requires 'season' (year) and 'team' (abbreviation) as query parameters.
         Optionally accepts 'pageSize' (number of players returned, default is 20).
         """
-        parser = reqparse.RequestParser() #Gemini introduced me to reqparse
+        parser = reqparse.RequestParser() #Gemini introduced me to reqparse and 'help'
         
-        parser.add_argument('season', type=int, required=True, help='Season year (e.g., 2025) cannot be blank!', location='args')
-        parser.add_argument('team', type=str, required=True, help='Team abbreviation (e.g., HOU) cannot be blank!', location='args')
-        parser.add_argument('pageSize', type=int, location='args') #optional
+        parser.add_argument('season', type=int, required=True, help='Season cannot be blank, and it must be a valid year in integer form (ex: 2020)!', location='args')
+        parser.add_argument('team', type=str, required=True, help='Team cannot be blank, and must be a valid abbreviation (ex: HOU for Houston Rockets)!', location='args')
+        parser.add_argument('pageSize', type=int, help='The number of players to return must be an int greater than 0 (ex: 5)', location='args') #optional
         args = parser.parse_args()
 
         response = requests.get(EXTERNAL_API_URL, params=args)            
-        data = response.json() 
+        data = response.json()
+
+        if not data.get('data'): #Gemini helped me add this error handling
+                return {'message': 'No player statistics found for the specified season and team. Verify that the season is a valid year and the team is a valid abbreviation.'}, 404
 
         # Create a directory named "responses" if it doesn't exist
         if not os.path.exists('responses'):
@@ -53,14 +56,21 @@ class TeamStats(Resource):
         Handles POST requests to fetch total player stats from the NBA API.
         Expects a JSON body with 'season' (year) and 'team' (abbreviation).
         """
-        data = request.json
-        season = data['season']
-        team = data['team']
-        page_size = data.get('pageSize', 20) #Gemini suggested using .get() to provide a default value
+        parser = reqparse.RequestParser() #Gemini introduced me to reqparse and 'help'
+        parser.add_argument('season', type=int, required=True, help='Season cannot be blank, and it must be a valid year in integer form (ex: 2020)!', location='json')
+        parser.add_argument('team', type=str, required=True, help='Team cannot be blank, and must be a valid abbreviation (ex: HOU for Houston Rockets)!', location='json')
+        parser.add_argument('pageSize', type=int, help='The number of players to return must be an int greater than 0 (ex: 5)', location='json') #optional
+        args = parser.parse_args()
 
-        response = requests.get(EXTERNAL_API_URL, params={'season': season, 'team': team, 'pageSize': page_size})
+        response = requests.get(EXTERNAL_API_URL, params=args)       
         data = response.json()
 
+        if not data.get('data'):
+                return {'message': 'No player statistics found for the specified season and team. Verify that the season is a valid year and the team is a valid abbreviation.'}, 404
+        
+        if args['pageSize'] is not None and args['pageSize'] <= 0:
+                return {'message': {'pageSize': 'The number of players to return must be an int greater than 0 (ex: 5)'}}, 400
+        
         # Create a directory named "responses" if it doesn't exist
         if not os.path.exists('responses'):
             os.makedirs('responses')
