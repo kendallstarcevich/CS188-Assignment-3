@@ -17,7 +17,7 @@ EXTERNAL_API_URL = 'https://api.server.nbaapi.com/api/playertotals'
 
 class Hello(Resource):
     def get(self):
-        return {'message': 'Welcome to the NBA Playgit switch feature/part1er Stats API! Use the /teamstats endpoint with season and team parameters to fetch player stats.'}
+        return {'message': 'Welcome to the NBA Stats API! Use the /teamstats endpoint with season and team parameters to fetch player stats.'}
     
 
 class TeamStats(Resource):

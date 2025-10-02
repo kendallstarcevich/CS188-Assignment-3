@@ -1,0 +1,13 @@
+### GET Request Example ###
+# This request fetches stats for the Houston Rockets (HOU) for the 2025 season, limited to 5 players.
+# Parameters are passed in the URL's query string.
+
+http://127.0.0.1:5000/teamstats?season=2025&team=HOU&pageSize=5
+
+
+### POST Request Example ###
+# This request fetches stats for the Milwaukee Bucks (MIL) for the 2025 season.
+# Parameters are passed in a JSON body
+
+URL: http://127.0.0.1:5000/teamstats
+JSON Body: {"season": 2025, "team": "MIL"}
