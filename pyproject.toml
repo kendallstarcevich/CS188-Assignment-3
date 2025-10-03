@@ -1,9 +1,12 @@
 [project]
 name = "a3-python-api"
 version = "0.1.0"
-description = "Add your description here"
+description = "an API for fetching total player statistics for a given season and team from the public NBA Statistics Go API"
 readme = "README.md"
 authors = [
+    { name = "Kendall Starcevich", email = "kendallstarcevich@gmail.com" }
+]
+maintainers = [
     { name = "Kendall Starcevich", email = "kendallstarcevich@gmail.com" }
 ]
 requires-python = ">=3.13"

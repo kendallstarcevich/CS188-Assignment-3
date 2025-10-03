@@ -118,7 +118,8 @@ def test_blank_team_get(client):
     
 def test_invalid_team_get(client):
     """
-    Test valid type for a team that should return no data."""
+    Test valid type for a team that should return no data.
+    """
     response = client.get('/teamstats?team=Lakers&season=2020&pageSize=5')
     assert response.status_code == 404
     assert response.json == {
