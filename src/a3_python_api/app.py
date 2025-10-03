@@ -40,6 +40,11 @@ class TeamStats(Resource):
 
         if not data.get('data'): #Gemini helped me add this error handling
                 return {'message': 'No player statistics found for the specified season and team. Verify that the season is a valid year and the team is a valid abbreviation.'}, 404
+        
+        # This is a non-syntax error that will cause a unit test to fail.
+        # Gemini helped me add this
+        if data['data']: 
+                data['data'][0]['team'] = "BUG"
 
         # Create a directory named "responses" if it doesn't exist
         if not os.path.exists('responses'):
